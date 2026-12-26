@@ -1,0 +1,97 @@
+id: ieee_p370_modified_time_gate
+name: IEEE P370 Modified Time Gate
+version: 1.0
+category: Frequency Domain
+description: Continuous-time IEEE P370 fixture error-box extraction and DUT de-embedding algorithm.
+author: SI Engineering Team
+
+analysis_modes:
+  - single_ended
+  - differential
+
+parameters:
+  - id: fixture
+    label: 2X-Thru Fixture Touchstone
+    type: touchstone
+    required: true
+    tooltip: S-parameter file for un-gated 2X-Thru fixture calibration structure.
+
+  - id: fixture_dut_fixture
+    label: FIX-DUT-FIX Total Touchstone
+    type: touchstone
+    required: true
+    tooltip: Total measured S-parameters containing left fixture, DUT, and right fixture.
+
+  - id: use_continuous_time_gating
+    label: Continuous Time Gating
+    type: boolean
+    required: false
+    default: true
+    tooltip: Enables continuous-time Laplace domain gating to eliminate DFT circular convolution ripples.
+
+workflow:
+  - id: load
+    name: Load Touchstone
+    description: Read 2X-Thru fixture and total measurement Touchstone datasets.
+
+  - id: validate
+    name: Validate
+    description: Perform passivity, reciprocity, and frequency grid quality checks.
+
+  - id: delay
+    name: Estimate Delay
+    description: Locate peak propagation delay index (x) using symmetric IFFT impulse response.
+
+  - id: impedance
+    name: Estimate Impedance
+    description: Calculate instantaneous step response and reference impedance z11x.
+
+  - id: rational_fit
+    name: Rational Fit
+    description: Construct continuous-time Laplace domain pole-residue model.
+
+  - id: gate
+    name: Continuous-Time Model
+    description: Evaluate continuous step-gated response F_gate(s).
+
+  - id: error_box
+    name: Generate Error Boxes
+    description: Calculate e001, e002, e111, e112, e01, e10 for Side 1 & Side 2 fixture error boxes.
+
+  - id: deembed
+    name: De-embed DUT
+    description: Perform T-matrix cascade inversion to de-embed DUT from FIX-DUT-FIX.
+
+  - id: compare
+    name: Compare Results
+    description: Generate qualitative comparison and quantitative error plots.
+
+plots:
+  - id: s_parameters
+    title: S Parameters
+    tab: Frequency
+    category: Frequency Domain
+
+  - id: tdr
+    title: TDR Profile
+    tab: Time
+    category: Time Domain
+
+  - id: error
+    title: Absolute Error (dB)
+    tab: Error
+    category: Validation
+
+exports:
+  - s2p
+  - csv
+  - png
+
+tooltips:
+  modified_time_gate: Uses a continuous-time Laplace model to eliminate DFT circular windowing artifacts at high frequencies.
+  z11x: Characteristic impedance evaluated at the 2X-Thru peak propagation delay position.
+
+engineering_notes:
+  - The IEEE P370 Modified Time Gate replaces DFT windowing with an analytical Laplace domain gating function.
+  - The propagation delay is located at the peak of the 2X-Thru impulse response.
+  - Fixture S-parameters are renormalized to z11x during gating and renormalized back to 50 ohms before cascade de-embedding.

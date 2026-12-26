@@ -1,0 +1,33 @@
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# PyInstaller build artifacts & large standalone executables
+# (Packaged Windows executables are distributed via GitHub Releases)
+build/
+dist/
+*.zip
+*.exe
+
+# Local scratch, logs, and temporary output files
+*.log
+Results/
+Test_S2P/
+tests/validation_results/
+Updates/
+
+# Duplicate design docs in root (canonical copies live in docs/)
+/[0-9][0-9]_*.md
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

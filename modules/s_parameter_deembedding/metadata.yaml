@@ -1,0 +1,99 @@
+id: s_parameter_deembedding
+name: S-Parameter De-embedding
+version: "1.0"
+category: Frequency Domain
+description: Direct T-matrix cascade de-embedding of known FIX1 and FIX2 fixture S-parameters from a FIX1-DUT-FIX2 measurement.
+author: SI Engineering Team
+
+analysis_modes:
+  - single_ended
+  - differential
+
+parameters:
+  - id: sparam_fdf
+    label: FIX1-DUT-FIX2 Total Touchstone
+    type: touchstone
+    required: true
+    tooltip: Total measured S-parameters containing left fixture (FIX1), DUT, and right fixture (FIX2).
+
+  - id: sparam_fix1
+    label: FIX1 Fixture Touchstone
+    type: touchstone
+    required: true
+    tooltip: S-parameter file for the left-side fixture (FIX1), Port 1 (outer) to Port 2 (DUT side).
+
+  - id: sparam_fix2
+    label: FIX2 Fixture Touchstone
+    type: touchstone
+    required: true
+    tooltip: S-parameter file for the right-side fixture (FIX2), Port 1 (DUT side) to Port 2 (outer).
+
+  - id: flip_fix2_ports
+    label: Flip FIX2 Port Order (Port 1 <-> Port 2)
+    type: boolean
+    required: false
+    default: false
+    tooltip: Enable if FIX2 was measured with Port 1 at the outer VNA side and Port 2 at the DUT side. Default assumes cascade order (Port 1 = DUT side, Port 2 = outer side).
+
+  - id: auto_interpolate_freq
+    label: Auto-Interpolate Frequency Grid
+    type: boolean
+    required: false
+    default: true
+    tooltip: Automatically interpolate FIX1 and FIX2 onto the FIX1-DUT-FIX2 frequency grid when frequency vectors differ.
+
+workflow:
+  - id: load
+    name: Load Touchstone
+    description: Read FIX1-DUT-FIX2, FIX1, and FIX2 Touchstone datasets.
+
+  - id: validate
+    name: Validate Datasets
+    description: Verify port counts, passivity, reciprocity, and frequency grid compatibility.
+
+  - id: align
+    name: Align Grids & Z0
+    description: Match reference impedance (Z0) and align frequency grids across FIX1, FIX2, and FIX1-DUT-FIX2.
+
+  - id: t_matrix
+    name: Convert to T-Matrices
+    description: Convert 2-port/2N-port S-parameter matrices to wave transfer (T) matrices.
+
+  - id: deembed
+    name: De-embed FIX1 & FIX2
+    description: Compute T_DUT = inv(T_FIX1) * T_FDF * inv(T_FIX2) and recover DUT S-parameters.
+
+  - id: compare
+    name: Generate Results
+    description: Generate DUT frequency-domain S-parameter, TDR impedance, and benchmark error plots.
+
+plots:
+  - id: s_parameters
+    title: S Parameters
+    tab: Frequency
+    category: Frequency Domain
+
+  - id: tdr
+    title: TDR Profile
+    tab: Time
+    category: Time Domain
+
+  - id: error
+    title: Absolute Error (dB)
+    tab: Error
+    category: Validation
+
+exports:
+  - s2p
+  - csv
+  - png
+
+tooltips:
+  s_parameter_deembedding: Removes known FIX1 and FIX2 fixture networks from a total FIX1-DUT-FIX2 measurement using wave transfer (T-matrix) cascade inversion.
+  flip_fix2_ports: Swaps Port 1 and Port 2 of FIX2 prior to cascade inversion if FIX2 was characterized with Port 1 facing the outer test port.
+
+engineering_notes:
+  - Direct S-parameter de-embedding models the total measurement as a cascade T_total = T_FIX1 * T_DUT * T_FIX2.
+  - Fixture effects are removed via wave transfer matrix inversion: T_DUT = inv(T_FIX1) * T_total * inv(T_FIX2).
+  - FIX1 and FIX2 are automatically renormalized to match the reference impedance (Z0) of FIX1-DUT-FIX2 before inversion.
+  - If FIX2 was characterized from the outer port as Port 1 (mirroring FIX1), enable 'Flip FIX2 Port Order' in Configure.

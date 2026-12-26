@@ -1,0 +1,18 @@
+# Core Signal Integrity & Scientific Computing
+numpy>=2.0.0
+scipy>=1.14.0
+scikit-rf>=1.0.0
+PyYAML>=6.0.0
+
+# Shared Interactive Visualization
+plotly>=5.20.0
+
+# Desktop GUI Workbench
+PySide6>=6.7.0
+
+# Web GUI Workbench
+streamlit>=1.35.0
+
+# Testing & Standalone Packaging
+pytest>=8.0.0
+pyinstaller>=6.0.0
